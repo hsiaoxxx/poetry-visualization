@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>大唐气象：云端与深渊（修正版）</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #f5ede2; overflow: hidden; }
+        #viz-container { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+        
+        /* 宣纸纹理 */
+        .paper-texture {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper-2.png');
+            opacity: 0.25; pointer-events: none; z-index: 1000;
+        }
+
+        /* 水墨文字 */
+        .ink-word {
+            font-family: "SimSun", "STSong", "Songti SC", serif;
+            font-weight: 900;
+            filter: url(#ink-bleed);
+            text-anchor: middle;
+            cursor: default;
+            user-select: none;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .ink-word:hover {
+            filter: none;
+            opacity: 1 !important;
+        }
+
+        /* 题注 */
+        .caption {
+            position: absolute;
+            font-family: "KaiTi", "STKaiti", serif;
+            color: #555;
+            opacity: 0.8;
+            pointer-events: none;
+            writing-mode: vertical-rl;
+            letter-spacing: 5px;
+            z-index: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="paper-texture"></div>
+    <div id="viz-container"></div>
+    
+    <div class="caption" style="top: 10%; left: 4%; font-size: 2.5vh;">盛唐 · 云端高歌</div>
+    <div class="caption" style="bottom: 10%; right: 4%; font-size: 2.5vh;">晚唐 · 沧海遗恨</div>
+
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <!-- 滤镜：水墨晕染 -->
+            <filter id="ink-bleed" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" />
+            </filter>
+            <!-- 滤镜：云雾 -->
+            <filter id="mist-filter"><feGaussianBlur stdDeviation="30" /></filter>
+            <!-- 盛唐旭日渐变 -->
+            <radialGradient id="sun-core-grad">
+                <stop offset="0%" stop-color="#b02a0a" stop-opacity="1"/> 
+                <stop offset="50%" stop-color="#d34731" stop-opacity="0.9"/> 
+                <stop offset="85%" stop-color="#e25d3a" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#f2c59d" stop-opacity="0"/> 
+            </radialGradient>
+            <!-- 晚唐深海渐变 -->
+            <linearGradient id="sea-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2c3e50"/>
+                <stop offset="100%" stop-color="#050a10"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <script>
+        // 定义画布尺寸 (固定比例，保证布局一致性)
+        const designWidth = 1920;
+        const designHeight = 1080;
+        const horizonY = designHeight * 0.52; // 海平线
+
+        const svg = d3.select("#viz-container").append("svg")
+            .attr("viewBox", `0 0 ${designWidth} ${designHeight}`)
+            .attr("preserveAspectRatio", "xMidYMid slice")
+            .style("width", "100%").style("height", "100%");
+
+        // ================== 1. 背景层 ==================
+
+        // 天空
+        svg.append("rect").attr("width", designWidth).attr("height", designHeight).attr("fill", "#f5ede2");
+        
+        // 旭日 (盛唐背景)
+        svg.append("circle")
+            .attr("cx", designWidth * 0.5)
+            .attr("cy", horizonY * 0.75)
+            .attr("r", designHeight * 0.4) 
+            .attr("fill", "url(#sun-core-grad)");
+
+        // 云雾装饰
+        const mistGroup = svg.append("g").attr("filter", "url(#mist-filter)");
+        for(let i=0; i<12; i++) {
+            mistGroup.append("ellipse")
+                .attr("cx", Math.random() * designWidth)
+                .attr("cy", Math.random() * horizonY * 0.6)
+                .attr("rx", 150 + Math.random() * 200).attr("ry", 30 + Math.random() * 40)
+                .attr("fill", "#fff")
+                .attr("opacity", 0.35);
+        }
+
+        // ================== 2. 海洋层 (修复Bug版) ==================
+
+        // 静态深海底层 (确保没有缝隙)
+        svg.append("rect")
+            .attr("x", 0).attr("y", horizonY)
+            .attr("width", designWidth).attr("height", designHeight - horizonY)
+            .attr("fill", "#2c3e50"); // 与sea-grad顶部颜色一致
+
+        // 动态波浪 (两个层级)
+        const waveBack = svg.append("path").attr("fill", "url(#sea-grad)").attr("opacity", 0.6);
+        const waveFront = svg.append("path").attr("fill", "url(#sea-grad)").attr("opacity", 0.9);
+
+        // ================== 3. 数据与配色配置 ==================
+        
+        // 配色方案
+        const C_ST_MAIN = '#8B0000';   // 盛唐主色 (深红)
+        const C_ST_LIGHT = '#E65100';  // 盛唐亮色 (橘红)
+        const C_ST_GOLD = '#F39C12';   // 盛唐金色 (明月/浮云)
+        
+        const C_WT_NEG = '#1F618D';    // 晚唐消极 (深蓝)
+        const C_WT_SAD = '#5D6D7E';    // 晚唐悲凉 (灰蓝/残阳)
+        const C_NEUTRAL = '#797D7F';   // 中性色 (水墨灰 - 风/花)
+
+        // 数据：[词语, 频次, 时代(st/wt), 颜色]
+        const rawData = [
+            // --- 盛唐 (向上) ---
+            ['白云', 121, 'st', C_ST_GOLD],
+            ['相思', 101, 'st', C_ST_MAIN],
+            ['故人', 98,  'st', C_ST_MAIN],
+            ['明月', 93,  'st', C_ST_GOLD],
+            ['落日', 81,  'st', C_ST_LIGHT], // 这里的落日是壮丽的
+            ['白日', 78,  'st', C_ST_LIGHT],
+            ['浮云', 68,  'st', C_ST_GOLD],
+            ['洛阳', 63,  'st', C_ST_MAIN],
+            ['携手', 56,  'st', C_ST_LIGHT],
+            ['明主', 51,  'st', C_ST_MAIN],
+
+            // --- 晚唐 (向下) ---
+            ['恨',   120, 'wt', C_WT_NEG], 
+            ['惆怅', 107, 'wt', C_WT_NEG],
+            ['花',   95,  'wt', C_NEUTRAL], // 中性
+            ['梦',   91,  'wt', C_WT_NEG],
+            ['风',   84,  'wt', C_NEUTRAL], // 中性
+            ['旧',   63,  'wt', C_WT_SAD],
+            ['东风', 58,  'wt', C_NEUTRAL], // 中性偏凉
+            ['回首', 56,  'wt', C_WT_NEG],
+            ['归去', 55,  'wt', C_WT_SAD],
+            ['残阳', 37,  'wt', C_WT_SAD]   // 残阳：消极悲凉色
+        ];
+
+        // 构建节点
+        const nodes = rawData.map(d => {
+            // 根据频次计算字体大小，晚唐词稍微给大一点权重因为数量少
+            let size = Math.pow(d[1], 1.05) * 0.8;
+            if (size < 24) size = 24; // 最小字号保护
+
+            return {
+                text: d[0],
+                size: size,
+                type: d[2],
+                color: d[3],
+                x: designWidth / 2 + (Math.random() - 0.5) * 400,
+                y: d[2] === 'st' ? designHeight * 0.25 : designHeight * 0.75
+            };
+        });
+
+        // ================== 4. 物理布局 (强制边界) ==================
+
+        const simulation = d3.forceSimulation(nodes)
+            // 碰撞检测：防止重叠
+            .force("collide", d3.forceCollide().radius(d => d.size * 1.5).iterations(4))
+            // 万有引力：稍微聚集
+            .force("charge", d3.forceManyBody().strength(-300))
+            // X轴：聚集中央
+            .force("x", d3.forceX(designWidth / 2).strength(0.08))
+            // Y轴：基于时代上下分离
+            .force("y", d3.forceY(d => {
+                // 盛唐在海平面上方 150px
+                if (d.type === 'st') return horizonY - 180;
+                // 晚唐在海平面下方 150px
+                return horizonY + 220; 
+            }).strength(0.2))
+            .stop();
+
+        // 预计算位置 (运行更多次以稳定布局)
+        for (let i = 0; i < 400; ++i) {
+            simulation.tick();
+            
+            // 【核心修正】强制边界约束：把跑出去的词抓回来
+            nodes.forEach(d => {
+                const paddingH = d.size * d.text.length * 0.6; // 水平边距
+                const paddingV = d.size; // 垂直边距
+
+                // X轴约束：绝对不能超出左右画布
+                d.x = Math.max(paddingH + 50, Math.min(designWidth - paddingH - 50, d.x));
+
+                // Y轴约束：严格区分海天
+                if (d.type === 'st') {
+                    // 盛唐：顶部留空 ~ 海平面上缘
+                    d.y = Math.max(paddingV + 50, Math.min(horizonY - paddingV - 20, d.y));
+                } else {
+                    // 晚唐：海平面下缘 ~ 底部留空
+                    d.y = Math.max(horizonY + paddingV + 40, Math.min(designHeight - paddingV - 40, d.y));
+                }
+            });
+        }
+
+        // ================== 5. 渲染 ==================
+
+        const texts = svg.append("g")
+            .selectAll(".ink-word")
+            .data(nodes)
+            .enter().append("text")
+            .attr("class", "ink-word")
+            .text(d => d.text)
+            .style("font-size", d => d.size + "px")
+            .style("fill", d => d.color)
+            .attr("transform", d => `translate(${d.x},${d.y})`);
+
+        // ================== 6. 动画循环 (修复海浪) ==================
+
+        let time = 0;
+
+        function animate() {
+            time += 0.008; // 速度
+
+            // 1. 生成平滑无缝波浪
+            // 从 -100 到 width+100 绘制，防止边缘露馅
+            const pointsFront = [];
+            const pointsBack = [];
+            
+            const step = 50; 
+            for(let x = -100; x <= designWidth + 100; x += step) {
+                // 正弦波叠加噪声
+                const y1 = horizonY + Math.sin(x * 0.003 + time) * 20;
+                const y2 = horizonY + 30 + Math.sin(x * 0.004 + time + 2) * 25;
+                
+                pointsFront.push([x, y1]);
+                pointsBack.push([x, y2]);
+            }
+
+            // 构建闭合路径：移动到右下角 -> 移动到左下角 -> 闭合
+            const createPath = (pts) => {
+                let d = `M${pts[0][0]},${pts[0][1]}`;
+                // 曲线连接
+                for (let i = 1; i < pts.length; i++) {
+                    d += ` L${pts[i][0]},${pts[i][1]}`;
+                }
+                // 强制封底：画到右下角 -> 左下角
+                d += ` L${designWidth},${designHeight} L0,${designHeight} Z`;
+                return d;
+            };
+
+            waveFront.attr("d", createPath(pointsFront));
+            waveBack.attr("d", createPath(pointsBack));
+
+            // 2. 文字漂浮 (只做微小位移，不破坏布局)
+            texts.attr("dx", d => Math.sin(time + d.x * 0.05) * 3)
+                 .attr("dy", d => Math.cos(time * 0.8 + d.y * 0.05) * 3);
+
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+
+    </script>
+</body>
+</html>

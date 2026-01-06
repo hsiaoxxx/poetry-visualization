@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>历代诗人分布 - 古风宣纸版</title>
+    <script type="text/javascript" src="https://assets.pyecharts.org/assets/v5/echarts.min.js"></script>
+    <script type="text/javascript" src="https://assets.pyecharts.org/assets/v5/maps/china.js"></script>
+    <style>
+        /* CSS: 古风宣纸背景设置 */
+        body { 
+            margin: 0; padding: 0; 
+            background-color: #F3E9D2; /* 米黄色底 */
+            /* 模拟纸张纤维纹理 */
+            background-image: 
+                linear-gradient(90deg, rgba(200,200,200,0.03) 1px, transparent 1px),
+                linear-gradient(rgba(200,200,200,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: "KaiTi", "Kaiti SC", "STKaiti", "Microsoft YaHei", serif; 
+        }
+        .chart-container { width: 100%; height: 100vh; }
+    </style>
+</head>
+<body>
+    <div id="main" class="chart-container"></div>
+    <script>
+        var myChart = echarts.init(document.getElementById('main'), null, {renderer: 'canvas', locale: 'ZH'});
+
+        // 注入 Python 处理好的数据
+        var rawData = {"先秦": [{"name": "方回", "value": [118.18, 29.43, 2866, "安徽黄山", "先秦"]}, {"name": "屈原", "value": [111.28, 30.7, 25, "宜昌市", "先秦"]}, {"name": "宋玉", "value": [112.2, 32.08, 2, "襄阳市", "先秦"]}], "秦汉": [], "魏晋南北朝": [{"name": "庾信", "value": [112.52, 33, 325, "南阳市", "魏晋南北朝"]}, {"name": "沈约", "value": [120.08, 30.9, 273, "湖州市", "魏晋南北朝"]}, {"name": "谢朓", "value": [114.65, 33.62, 174, "周口市", "魏晋南北朝"]}, {"name": "曹植", "value": [115.78, 33.85, 143, "亳州市", "魏晋南北朝"]}, {"name": "曹操", "value": [115.78, 33.85, 28, "亳州市", "魏晋南北朝"]}], "隋": [], "唐": [{"name": "赵蕃", "value": [113.65, 34.76, 3730, "河南郑州", "唐"]}, {"name": "白居易", "value": [113.62, 34.75, 2947, "郑州市", "唐"]}, {"name": "杜甫", "value": [113.62, 34.75, 1463, "郑州市", "唐"]}, {"name": "李白", "value": [104.73, 31.47, 1047, "绵阳市", "唐"]}, {"name": "元稹", "value": [112.45, 34.62, 888, "洛阳市", "唐"]}, {"name": "刘禹锡", "value": [117.18, 34.27, 813, "徐州市", "唐"]}, {"name": "李商隐", "value": [113.62, 34.75, 604, "郑州市", "唐"]}, {"name": "韦应物", "value": [108.93, 34.27, 568, "西安市", "唐"]}, {"name": "罗隐", "value": [120.15, 30.28, 507, "杭州市", "唐"]}, {"name": "孟郊", "value": [120.08, 30.9, 499, "湖州市", "唐"]}, {"name": "杜牧", "value": [108.93, 34.27, 492, "西安市", "唐"]}, {"name": "刘长卿", "value": [116.83, 38.3, 488, "沧州市", "唐"]}, {"name": "韩愈", "value": [113.25, 35.22, 425, "焦作市", "唐"]}, {"name": "贾岛", "value": [115.47, 38.87, 410, "保定市", "唐"]}, {"name": "岑参", "value": [112.23, 30.33, 402, "荆州市", "唐"]}, {"name": "温庭筠", "value": [112.55, 37.87, 394, "太原市", "唐"]}, {"name": "王维", "value": [110.98, 35.02, 382, "运城市", "唐"]}, {"name": "杜荀鹤", "value": [117.48, 30.67, 330, "池州市", "唐"]}, {"name": "孟浩然", "value": [112.2, 32.08, 266, "襄阳市", "唐"]}, {"name": "高适", "value": [116.83, 38.3, 257, "沧州市", "唐"]}, {"name": "李贺", "value": [112.45, 34.62, 245, "洛阳市", "唐"]}, {"name": "王昌龄", "value": [112.55, 37.87, 198, "太原市", "唐"]}, {"name": "柳宗元", "value": [110.98, 35.02, 184, "运城市", "唐"]}, {"name": "骆宾王", "value": [120.07, 29.3, 129, "义乌市", "唐"]}, {"name": "陈子昂", "value": [105.57, 30.52, 129, "遂宁市", "唐"]}, {"name": "王勃", "value": [110.98, 35.02, 114, "运城市", "唐"]}, {"name": "卢照邻", "value": [115.97, 39.48, 104, "涿州市", "唐"]}, {"name": "杨炯", "value": [109.5, 34.5, 34, "渭南市", "唐"]}, {"name": "王之涣", "value": [110.98, 35.02, 6, "运城市", "唐"]}, {"name": "张若虚", "value": [119.4, 32.4, 2, "扬州市", "唐"]}], "五代十国": [{"name": "韦庄", "value": [108.93, 34.27, 375, "西安市", "五代十国"]}, {"name": "李煜", "value": [117.18, 34.27, 72, "徐州市", "五代十国"]}], "宋": [{"name": "陆游", "value": [120.57, 30, 9391, "绍兴市", "宋"]}, {"name": "刘克庄", "value": [119, 25.43, 4815, "莆田市", "宋"]}, {"name": "杨万里", "value": [114.98, 27.12, 4295, "吉安市", "宋"]}, {"name": "苏轼", "value": [103.83, 30.05, 3242, "眉山市", "宋"]}, {"name": "梅尧臣", "value": [117.284922, 31.861184, 2919, "安徽宣城", "宋"]}, {"name": "韩淲", "value": [117.58, 25.27, 2818, "江西上饶", "宋"]}, {"name": "黄庭坚", "value": [116, 29.7, 2367, "九江市", "宋"]}, {"name": "张耒", "value": [119.02, 33.62, 2256, "淮安市", "宋"]}, {"name": "王十朋", "value": [120.65, 28.01, 2203, "浙江温州", "宋"]}, {"name": "范成大", "value": [120.58, 31.3, 2050, "苏州市", "宋"]}, {"name": "周紫芝", "value": [117.284922, 31.861184, 2048, "安徽宣城", "宋"]}, {"name": "陈造", "value": [120.13, 33.38, 2048, "江苏盐城", "宋"]}, {"name": "苏辙", "value": [103.83, 30.05, 1852, "眉山市", "宋"]}, {"name": "释德洪", "value": [114.23, 27.47, 1820, "江西宜春", "宋"]}, {"name": "王安石", "value": [116.35, 28, 1767, "抚州市", "宋"]}, {"name": "刘敞", "value": [114.56, 27.48, 1703, "江西新余", "宋"]}, {"name": "李纲", "value": [119.3, 26.08, 1655, "福建福州", "宋"]}, {"name": "释居简", "value": [104.06, 30.67, 1648, "四川成都", "宋"]}, {"name": "宋祁", "value": [113.68, 31.27, 1582, "安陆市", "宋"]}, {"name": "朱熹", "value": [117.97, 28.45, 1456, "上饶市", "宋"]}, {"name": "吕本中", "value": [116.78, 32.58, 1360, "寿县", "宋"]}, {"name": "欧阳修", "value": [114.98, 27.12, 1176, "吉安市", "宋"]}, {"name": "贺铸", "value": [120.57, 30, 881, "绍兴市", "宋"]}, {"name": "晁补之", "value": [116.08, 35.4, 818, "巨野县", "宋"]}, {"name": "辛弃疾", "value": [116.98, 36.67, 770, "济南市", "宋"]}, {"name": "陈与义", "value": [112.45, 34.62, 660, "洛阳市", "宋"]}, {"name": "曾几", "value": [114.93, 25.83, 616, "赣州市", "宋"]}, {"name": "秦观", "value": [119.4, 32.4, 572, "扬州市", "宋"]}, {"name": "刘过", "value": [114.98, 27.12, 451, "吉安市", "宋"]}, {"name": "晏殊", "value": [116.35, 28, 349, "抚州市", "宋"]}, {"name": "吴文英", "value": [121.55, 29.88, 342, "宁波市", "宋"]}, {"name": "范仲淹", "value": [120.58, 31.3, 322, "苏州市", "宋"]}, {"name": "姜夔", "value": [117.97, 28.45, 283, "上饶市", "宋"]}, {"name": "晏几道", "value": [116.35, 28, 265, "抚州市", "宋"]}, {"name": "周邦彦", "value": [120.15, 30.28, 235, "杭州市", "宋"]}, {"name": "柳永", "value": [118.17, 26.65, 219, "南平市", "宋"]}, {"name": "鲍照", "value": [119.22, 34.6, 202, "连云港市", "宋"]}, {"name": "张先", "value": [120.08, 30.9, 192, "湖州市", "宋"]}, {"name": "陈亮", "value": [119.65, 29.08, 121, "金华市", "宋"]}, {"name": "史达祖", "value": [120.15, 30.28, 114, "杭州市", "宋"]}, {"name": "谢灵运", "value": [114.65, 33.62, 111, "周口市", "宋"]}, {"name": "李清照", "value": [116.98, 36.67, 93, "济南市", "宋"]}, {"name": "尤袤", "value": [120.3, 31.57, 75, "无锡市", "宋"]}, {"name": "苏洵", "value": [103.83, 30.05, 55, "眉山市", "宋"]}], "元": [{"name": "李奎报", "value": [125.35, 43.88, 2133, "吉林长春", "元"]}, {"name": "元好问", "value": [112.73, 38.42, 895, "忻州市", "元"]}, {"name": "萨都剌", "value": [112.95, 39.07, 805, "代县", "元"]}], "明": [{"name": "王世贞", "value": [121.1, 31.45, 7088, "太仓市", "明"]}, {"name": "李穑", "value": [112.44, 34.7, 6037, "河南洛阳", "明"]}, {"name": "胡应麟", "value": [119.64, 29.12, 4004, "浙江金华", "明"]}, {"name": "欧大任", "value": [113.23, 23.16, 3915, "广东广州", "明"]}, {"name": "程敏政", "value": [118.18, 29.43, 2554, "安徽黄山", "明"]}, {"name": "刘崧", "value": [115.909228, 28.675696, 2526, "江西泰和", "明"]}, {"name": "邓云霄", "value": [113.75, 23.04, 2485, "广东东莞", "明"]}, {"name": "李梦阳", "value": [114.38, 34.07, 2253, "扶沟县", "明"]}, {"name": "陈献章", "value": [113.06, 22.61, 2131, "广东江门", "明"]}, {"name": "杨士奇", "value": [114.58, 27.07, 2069, "江西吉安", "明"]}, {"name": "顾璘", "value": [120.62, 31.32, 1971, "江苏苏州", "明"]}, {"name": "汤显祖", "value": [116.35, 28, 1970, "江西抚州", "明"]}, {"name": "胡奎", "value": [121.56, 29.86, 1958, "浙江宁波", "明"]}, {"name": "陈子龙", "value": [121.47, 31.23, 1905, "上海市松江区", "明"]}, {"name": "卢龙云", "value": [113.23, 23.16, 1799, "广东广州", "明"]}, {"name": "袁宏道", "value": [120.1, 30.86, 1667, "湖北荆州", "明"]}, {"name": "邵宝", "value": [120.29, 31.59, 1651, "江苏无锡", "明"]}, {"name": "徐熥", "value": [119.3, 26.08, 1649, "福建福州", "明"]}, {"name": "孙承恩", "value": [120.62, 31.32, 1619, "江苏苏州", "明"]}, {"name": "张萱", "value": [113.23, 23.16, 1617, "广东惠州", "明"]}, {"name": "何景明", "value": [114.07, 32.13, 1616, "信阳市", "明"]}, {"name": "髙启", "value": [120.62, 31.32, 1604, "江苏苏州", "明"]}, {"name": "頋清", "value": [120.62, 31.32, 1604, "江苏苏州", "明"]}, {"name": "湛若水", "value": [113.23, 23.16, 1597, "广东广州", "明"]}, {"name": "黎民表", "value": [113.23, 23.16, 1594, "广东广州", "明"]}, {"name": "皇甫汸", "value": [120.62, 31.32, 1594, "江苏苏州", "明"]}, {"name": "刘基", "value": [120.65, 28.01, 1589, "浙江温州", "明"]}, {"name": "李东阳", "value": [113, 28.21, 1589, "湖南长沙", "明"]}, {"name": "李攀龙", "value": [116.98, 36.67, 1433, "济南市", "明"]}, {"name": "杨维桢", "value": [120.57, 30, 933, "绍兴市", "明"]}, {"name": "唐寅", "value": [120.58, 31.3, 441, "苏州市", "明"]}, {"name": "高启", "value": [120.58, 31.3, 192, "苏州市", "明"]}], "清": [{"name": "弘历", "value": [116.4, 39.9, 43272, "北京市", "清"]}, {"name": "屈大均", "value": [113.23, 23.16, 6717, "广东广州", "清"]}, {"name": "查愼行", "value": [120.76, 30.77, 5302, "浙江嘉兴", "清"]}, {"name": "蒋士铨", "value": [117.97, 28.45, 5160, "上饶市", "清"]}, {"name": "赵翼", "value": [119.95, 31.78, 4850, "常州市", "清"]}, {"name": "易顺鼎", "value": [111.69, 29.05, 4813, "湖南常德", "清"]}, {"name": "袁枚", "value": [120.15, 30.28, 4562, "杭州市", "清"]}, {"name": "龚鼎孳", "value": [117.27, 31.86, 4259, "安徽合肥", "清"]}, {"name": "姚燮", "value": [121.56, 29.86, 3923, "浙江宁波", "清"]}, {"name": "彭孙贻", "value": [120.76, 30.77, 3512, "浙江嘉兴", "清"]}, {"name": "钱澄之", "value": [117.48, 30.56, 3484, "安徽铜陵", "清"]}, {"name": "施闰章", "value": [117.284922, 31.861184, 3453, "安徽宣城", "清"]}, {"name": "沈德潜", "value": [120.62, 31.32, 3247, "江苏苏州", "清"]}, {"name": "毛竒龄", "value": [120.58, 30.01, 3179, "浙江绍兴", "清"]}, {"name": "张问陶", "value": [105.33, 30.31, 3120, "四川遂宁", "清"]}, {"name": "郑孝胥", "value": [119.3, 26.08, 2926, "福建福州", "清"]}, {"name": "陈三立", "value": [115.97, 29.71, 2810, "江西九江", "清"]}, {"name": "杨圻", "value": [120.74, 31.64, 2780, "江苏常熟", "清"]}, {"name": "钱载", "value": [120.76, 30.77, 2647, "浙江嘉兴", "清"]}, {"name": "洪亮吉", "value": [119.95, 31.79, 2624, "江苏常州", "清"]}, {"name": "张英", "value": [117.284922, 31.861184, 2466, "安徽桐城", "清"]}, {"name": "彭孙遹", "value": [120.76, 30.77, 2337, "浙江嘉兴", "清"]}, {"name": "钱谦益", "value": [120.58, 31.3, 2329, "苏州市", "清"]}, {"name": "厉鹗", "value": [120.19, 30.26, 2323, "浙江杭州", "清"]}, {"name": "朱彞尊", "value": [120.76, 30.77, 2232, "浙江嘉兴", "清"]}, {"name": "陈廷敬", "value": [112.51, 35.3, 2226, "山西晋城", "清"]}, {"name": "吴绮", "value": [120.62, 31.32, 2214, "江苏扬州", "清"]}, {"name": "黎简", "value": [113.11, 23.05, 2208, "广东佛山", "清"]}, {"name": "王文治", "value": [119.44, 32.2, 2001, "江苏镇江", "清"]}, {"name": "梁佩兰", "value": [113.23, 23.16, 1983, "广东广州", "清"]}, {"name": "陈恭尹", "value": [113.23, 23.16, 1900, "广东广州", "清"]}, {"name": "郭之奇", "value": [120.14, 29.16, 1886, "广东揭阳", "清"]}, {"name": "阮大铖", "value": [117.02, 30.31, 1854, "安徽安庆", "清"]}, {"name": "丘逢甲", "value": [116.12, 24.28, 1837, "梅州市", "清"]}, {"name": "王士禛", "value": [118.05, 36.82, 1834, "淄博市", "清"]}, {"name": "魏源", "value": [112.32, 33, 1804, "湖南邵阳", "清"]}, {"name": "宋琬", "value": [120.14, 29.16, 1788, "山东莱阳", "清"]}, {"name": "赵显命", "value": [125.32599, 43.896536, 1744, "吉林延边", "清"]}, {"name": "成鹫", "value": [113.23, 23.16, 1733, "广东广州", "清"]}, {"name": "王又曾", "value": [120.76, 30.77, 1728, "浙江嘉兴", "清"]}, {"name": "释函昰", "value": [113.23, 23.16, 1727, "广东广州", "清"]}, {"name": "陈维崧", "value": [119.82, 31.35, 1704, "宜兴市", "清"]}, {"name": "沈曾植", "value": [120.76, 30.77, 1699, "浙江嘉兴", "清"]}, {"name": "黄遵宪", "value": [116.12, 24.28, 1690, "梅州市", "清"]}, {"name": "钱大昕", "value": [120.62, 31.32, 1629, "江苏苏州", "清"]}, {"name": "黄景仁", "value": [119.95, 31.78, 1394, "常州市", "清"]}, {"name": "吴伟业", "value": [120.58, 31.3, 1149, "苏州市", "清"]}, {"name": "龚自珍", "value": [120.15, 30.28, 707, "杭州市", "清"]}, {"name": "朱彝尊", "value": [120.75, 30.75, 586, "嘉兴市", "清"]}, {"name": "纳兰性德", "value": [116.4, 39.9, 194, "北京市", "清"]}, {"name": "郑燮", "value": [119.92, 32.45, 79, "泰州市", "清"]}]};
+        var dynastyColors = {"先秦": "#2C3E50", "秦汉": "#C0392B", "魏晋南北朝": "#8E44AD", "隋": "#16A085", "唐": "#F39C12", "五代十国": "#27AE60", "宋": "#2980B9", "元": "#D35400", "明": "#E67E22", "清": "#008080"};
+        var dynastyOrder = ["先秦", "秦汉", "魏晋南北朝", "隋", "唐", "五代十国", "宋", "元", "明", "清"];
+
+        // --- 核心函数：防重叠抖动 (Jitter) ---
+        function applyJitter(dataList) {
+            var coordMap = {};
+            // 深拷贝防止污染源数据
+            var processedData = JSON.parse(JSON.stringify(dataList));
+
+            return processedData.map(function(item) {
+                var lng = item.value[0];
+                var lat = item.value[1];
+                // 将坐标保留3位小数作为 Key，判断是否重叠
+                var key = lng.toFixed(3) + "," + lat.toFixed(3);
+
+                if (coordMap[key]) {
+                    coordMap[key]++;
+                    // 随机角度 + 随重叠次数增加的半径
+                    var angle = Math.random() * Math.PI * 2;
+                    var radius = 0.25 * Math.random() + (0.05 * coordMap[key]); 
+
+                    item.value[0] = lng + Math.cos(angle) * radius;
+                    item.value[1] = lat + Math.sin(angle) * radius;
+                } else {
+                    coordMap[key] = 1;
+                }
+                return item;
+            });
+        }
+
+        // --- 构建时间轴配置 ---
+        var timelineOptions = [];
+        var cumulativeData = []; 
+
+        // 遍历每个朝代生成一帧
+        dynastyOrder.forEach(function(currentDynasty) {
+
+            // 1. 累积数据：将当前朝代数据加入总池
+            var currentData = rawData[currentDynasty] || [];
+            cumulativeData = cumulativeData.concat(currentData);
+
+            // 2. 对所有累积数据应用防重叠计算
+            var jitteredData = applyJitter(cumulativeData);
+
+            // 3. 构建 Series 列表
+            // 技巧：必须为每一个朝代都定义一个 Series。
+            // 如果该朝代属于“未来”（相对于当前滑块），则给它空数据 []。
+            // 这样回拖滑块时，ECharts 才会把未来的点清除掉。
+            var seriesList = [];
+
+            dynastyOrder.forEach(function(d) {
+                var subData = [];
+
+                // 只有当 d 是过去或现在的朝代时，才填充数据
+                if (dynastyOrder.indexOf(d) <= dynastyOrder.indexOf(currentDynasty)) {
+                    subData = jitteredData.filter(function(item) {
+                        return item.value[4] === d; // value[4] 是朝代名
+                    });
+                    // 排序：让小气泡显示在大气泡上面，方便点击
+                    subData.sort(function(a, b) { return b.value[2] - a.value[2]; });
+                }
+
+                seriesList.push({
+                    name: d,
+                    type: 'scatter',
+                    coordinateSystem: 'geo',
+                    data: subData, // 如果是未来的朝代，这里是 []，点就会消失
+                    symbolSize: function (val) {
+                        // 气泡大小算法：基础5 + 根号(数量)/1.5
+                        return 5 + Math.sqrt(val[2]) / 1.5;
+                    },
+                    itemStyle: {
+                        color: dynastyColors[d], 
+                        shadowBlur: 3,
+                        shadowColor: 'rgba(0,0,0,0.3)',
+                        opacity: 0.9,
+                        borderColor: '#fff', 
+                        borderWidth: 0.8
+                    },
+                    label: { show: false }
+                });
+            });
+
+            // 添加这一帧的配置到 Timeline
+            timelineOptions.push({
+                title: { 
+                    text: '中国历代诗人分布 - 截至【' + currentDynasty + '】', 
+                    subtext: '当前累计: ' + jitteredData.length + ' 人 (拖动滑条可回放历史)', 
+                    left: 'center', top: '15px',
+                    textStyle: { color: '#2c3e50', fontSize: 26, fontFamily: 'KaiTi', fontWeight: 'bold' },
+                    subtextStyle: { color: '#555', fontSize: 14 }
+                },
+                series: seriesList
+            });
+        });
+
+        // --- 基础配置 (BaseOption) ---
+        var option = {
+            baseOption: {
+                timeline: {
+                    axisType: 'category',
+                    autoPlay: true,
+                    loop: false, // 播放一次后停止，方便手动回拖
+                    playInterval: 2000,
+                    data: dynastyOrder,
+                    label: { color: '#333', fontWeight: 'bold' },
+                    lineStyle: { color: '#666', width: 2 },
+                    itemStyle: { color: '#666' },
+                    checkpointStyle: { color: '#C0392B', borderColor: '#fff', borderWidth: 2 },
+                    controlStyle: { color: '#333', borderColor: '#333' },
+                    left: '5%', right: '5%', bottom: '30'
+                },
+                geo: {
+                    map: 'china',
+                    roam: true,
+                    zoom: 1.2,
+                    label: { emphasis: { show: false } },
+                    itemStyle: {
+                        areaColor: '#EAE0C8', // 陆地颜色
+                        borderColor: '#777',  // 边框颜色
+                        borderWidth: 1.2
+                    },
+                    emphasis: {
+                        itemStyle: { areaColor: '#D6C8A8' } 
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#333',
+                    borderWidth: 1,
+                    textStyle: { color: '#000', fontFamily: 'Microsoft YaHei' },
+                    padding: 12,
+                    formatter: function (params) {
+                        if (!params.value) return '';
+                        var city = params.value[3];
+                        var count = params.value[2];
+                        var dyn = params.value[4];
+                        return '<div style="font-size:14px; line-height:1.8;">' +
+                               '1. 诗人: <b style="color:' + params.color + '; font-size:16px;">' + params.name + '</b><br/>' +
+                               '2. 地点: ' + city + ' (' + dyn + ')<br/>' +
+                               '3. 数量: <b>' + count + '</b> 首' +
+                               '</div>';
+                    }
+                },
+                legend: {
+                    show: true,
+                    type: 'scroll',
+                    orient: 'vertical',
+                    left: '20px', top: '60px',
+                    textStyle: { color: '#333', fontSize: 14, fontFamily: 'KaiTi', fontWeight: 'bold' },
+                    selectedMode: 'multiple'
+                },
+                visualMap: {
+                    show: true,
+                    type: 'continuous',
+                    min: 0,
+                    max: 5000, 
+                    dimension: 2, // 绑定到 value[2] (数量)
+                    inRange: { symbolSize: [5, 25] }, 
+                    textStyle: { color: '#333' },
+                    bottom: 100, right: 20,
+                    calculable: true,
+                    seriesIndex: 'all'
+                }
+            },
+            options: timelineOptions
+        };
+
+        myChart.setOption(option);
+
+        window.addEventListener('resize', function(){
+            myChart.resize();
+        });
+    </script>
+</body>
+</html>
+    

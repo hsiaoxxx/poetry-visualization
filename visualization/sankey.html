@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>中国古代文学体裁演变-古风精修版</title>
+    <script src="https://fastly.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        body { margin: 0; padding: 20px; background-color: #ffffff; }
+        #main { width: 100%; height: 900px; }
+        .title { text-align: center; font-family: "SimSun", serif; font-weight: bold; font-size: 26px; color: #333; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="title">中国古代文学体裁演变流向图</div>
+    <div id="main"></div>
+
+    <script type="text/javascript">
+        var chartDom = document.getElementById('main');
+        var myChart = echarts.init(chartDom);
+
+        // 重新挑选的中国传统色（降低了高亮色的饱和度）
+        const colors = {
+            zhusha: '#CF4430',   // 朱砂（略沉）
+            shiqing: '#445F81',  // 石青（灰度增加）
+            tenghuang: '#E2AF45',// 藤黄
+            zheshi: '#96514D',   // 赭石
+            dianlan: '#2E59A7',  // 靛蓝
+            mozi: '#4A221B',     // 墨紫
+            songshi: '#438271',  // 松石
+            qiuxiang: '#896C39', // 秋香
+            yanji: '#B9415A',    // 胭脂
+            dailan: '#426666',   // 黛蓝
+            tanse: '#B26B5D',    // 檀色 (替代原绯红色)
+            qingliu: '#407050',  // 青柳
+            sumiao: '#2F3539'    // 素描
+        };
+
+        var nodeData = [
+            {name: '远古-先秦', itemStyle: {color: colors.zhusha}},
+            {name: '秦汉', itemStyle: {color: colors.shiqing}},
+            {name: '魏晋南北朝', itemStyle: {color: colors.tenghuang}},
+            {name: '隋唐五代十国', itemStyle: {color: colors.zheshi}},
+            {name: '辽宋夏金时期', itemStyle: {color: colors.dianlan}},
+            {name: '元明清时期', itemStyle: {color: colors.mozi}},
+            {name: '近现代', itemStyle: {color: colors.songshi}},
+            {name: '古体诗', itemStyle: {color: colors.qiuxiang}},
+            {name: '近体诗', itemStyle: {color: colors.yanji}},
+            {name: '词', itemStyle: {color: colors.dailan}},
+            {name: '辞赋', itemStyle: {color: colors.tanse}},
+            {name: '乐府音乐文学', itemStyle: {color: colors.qingliu}},
+            {name: '其他', itemStyle: {color: colors.sumiao}}
+        ];
+
+        var nodes = nodeData.map(node => {
+            return {
+                ...node,
+                label: { 
+                    color: node.itemStyle.color,
+                    textBorderColor: '#000000', // 黑色轮廓
+                    textBorderWidth: 0.8        // 轮廓宽度
+                }
+            };
+        });
+
+        var links = [
+            {source: '远古-先秦', target: '古体诗', value: 567},
+            {source: '远古-先秦', target: '乐府音乐文学', value: 2},
+            {source: '远古-先秦', target: '辞赋', value: 16},
+            {source: '秦汉', target: '古体诗', value: 562},
+            {source: '秦汉', target: '乐府音乐文学', value: 137},
+            {source: '秦汉', target: '辞赋', value: 39},
+            {source: '魏晋南北朝', target: '古体诗', value: 6320},
+            {source: '魏晋南北朝', target: '乐府音乐文学', value: 440},
+            {source: '魏晋南北朝', target: '辞赋', value: 7},
+            {source: '魏晋南北朝', target: '近体诗', value: 2},
+            {source: '魏晋南北朝', target: '其他', value: 36},
+            {source: '隋唐五代十国', target: '古体诗', value: 14803},
+            {source: '隋唐五代十国', target: '近体诗', value: 35816},
+            {source: '隋唐五代十国', target: '词', value: 3184},
+            {source: '隋唐五代十国', target: '乐府音乐文学', value: 1366},
+            {source: '隋唐五代十国', target: '其他', value: 654},
+            {source: '辽宋夏金时期', target: '古体诗', value: 71206},
+            {source: '辽宋夏金时期', target: '近体诗', value: 208573},
+            {source: '辽宋夏金时期', target: '词', value: 23674},
+            {source: '辽宋夏金时期', target: '乐府音乐文学', value: 1640},
+            {source: '辽宋夏金时期', target: '其他', value: 10636},
+            {source: '辽宋夏金时期', target: '辞赋', value: 7},
+            {source: '元明清时期', target: '古体诗', value: 227187},
+            {source: '元明清时期', target: '近体诗', value: 410427},
+            {source: '元明清时期', target: '词', value: 43236},
+            {source: '元明清时期', target: '乐府音乐文学', value: 3418},
+            {source: '元明清时期', target: '其他', value: 7578},
+            {source: '元明清时期', target: '辞赋', value: 140},
+            {source: '近现代', target: '古体诗', value: 4323},
+            {source: '近现代', target: '近体诗', value: 8905},
+            {source: '近现代', target: '词', value: 1198},
+            {source: '近现代', target: '乐府音乐文学', value: 20},
+            {source: '近现代', target: '其他', value: 13}
+        ];
+
+        var option = {
+            tooltip: { trigger: 'item', triggerOn: 'mousemove' },
+            series: [
+                {
+                    type: 'sankey',
+                    data: nodes,
+                    links: links,
+                    emphasis: { focus: 'adjacency' },
+                    nodeWidth: 20, // 宽度减小
+                    nodeGap: 22,
+                    layoutIterations: 0,
+                    label: {
+                        position: 'right',
+                        fontFamily: 'SimSun',
+                        fontWeight: 'bold',
+                        fontSize: 18
+                    },
+                    lineStyle: {
+                        color: 'gradient',
+                        curveness: 0.5,
+                        opacity: 0.5
+                    },
+                    itemStyle: {
+                        borderWidth: 0.5,
+                        borderColor: '#333'
+                    }
+                }
+            ]
+        };
+
+        myChart.setOption(option);
+        window.onresize = function() { myChart.resize(); };
+    </script>
+</body>
+</html>
